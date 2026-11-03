@@ -8,6 +8,31 @@ export class DeckManager {
         this.tableManager = tableManager;
         this.selectedCard = null;
         this.activeFlight = null;
+        this.toggleBtn = document.getElementById('deckToggleBtn');
+        this.isMinimized = false;
+
+        this.toggleBtn?.addEventListener('click', (e) => {
+            e.stopPropagation();
+            this.toggleMinimize();
+        });
+    }
+
+    toggleMinimize() {
+        this.isMinimized = !this.isMinimized;
+        this.deckContainer?.classList.toggle('is-minimized', this.isMinimized);
+        if (this.toggleBtn) {
+            this.toggleBtn.textContent = this.isMinimized ? '▴' : '▾';
+            this.toggleBtn.title = this.isMinimized ? 'Expand Deck' : 'Collapse Deck';
+        }
+    }
+
+    setMinimized(minimized) {
+        this.isMinimized = minimized;
+        this.deckContainer?.classList.toggle('is-minimized', this.isMinimized);
+        if (this.toggleBtn) {
+            this.toggleBtn.textContent = this.isMinimized ? '▴' : '▾';
+            this.toggleBtn.title = this.isMinimized ? 'Expand Deck' : 'Collapse Deck';
+        }
     }
 
     setTableManager(tableManager) {
@@ -181,6 +206,7 @@ export class DeckManager {
 
     reset() {
         this.selectedCard = null;
+        this.setMinimized(false);
         if (this.activeFlight) {
             this.activeFlight.cancel();
             this.activeFlight = null;

@@ -14,8 +14,29 @@ export class TableManager {
         const centerX = 50;
         const centerY = 45;
 
+        // Dynamic scale based on player count so cards never overlap when there are many people
+        let playerScale = 1.0;
+        let maxNameWidth = 110;
+
+        if (count >= 14) {
+            playerScale = 0.50;
+            maxNameWidth = 66;
+        } else if (count >= 12) {
+            playerScale = 0.56;
+            maxNameWidth = 72;
+        } else if (count >= 10) {
+            playerScale = 0.66;
+            maxNameWidth = 80;
+        } else if (count >= 9) {
+            playerScale = 0.74;
+            maxNameWidth = 86;
+        } else if (count >= 7) {
+            playerScale = 0.85;
+            maxNameWidth = 98;
+        }
+
         for (let i = 0; i < count; i++) {
-            // Distribute around an ellipse
+            // Distribute around an ellipse symmetrically
             const angle = (i / count) * 2 * Math.PI - Math.PI / 2;
             const x = centerX + (tableWidth / 2) * Math.cos(angle);
             const y = centerY + (tableHeight / 2) * Math.sin(angle);
@@ -23,7 +44,9 @@ export class TableManager {
             positions.push({
                 x,
                 y,
-                angle: (angle * 180 / Math.PI) + 90
+                angle: (angle * 180 / Math.PI) + 90,
+                playerScale,
+                maxNameWidth
             });
         }
 
@@ -34,6 +57,13 @@ export class TableManager {
         if (!this.container) return;
 
         const positions = this.calculatePositions(players.length);
+        const playerScale = positions[0]?.playerScale || 1.0;
+        const maxNameWidth = positions[0]?.maxNameWidth || 110;
+
+        this.container.style.setProperty('--player-scale', playerScale);
+        this.container.style.setProperty('--player-name-max-width', `${maxNameWidth}px`);
+        this.container.dataset.playerCount = players.length;
+
         const existingPlayerEls = new Map();
 
         // Index existing player DOM elements by player ID
@@ -79,6 +109,7 @@ export class TableManager {
                     <div class="player-avatar" style="background: ${player.color || 'var(--color-primary)'}">
                       <span class="avatar-emoji">${player.avatar || '👤'}</span>
                       <span class="host-badge ${player.isHost ? '' : 'hidden'}">👑</span>
+                      <span class="voted-badge ${hasSelected ? '' : 'hidden'}" title="Voted">✓</span>
                       <button class="make-host-btn ${canTransferHost ? '' : 'hidden'}" title="Make host">👑</button>
                       ${isMe ? `
                         <div class="avatar-actions">
@@ -90,8 +121,8 @@ export class TableManager {
                     <div class="player-name">${player.name}${isMe ? ' (You)' : ''}</div>
                     <div class="player-card-slot">
                       <div class="card-placeholder"></div>
+                      <div class="selected-indicator hidden">✓</div>
                     </div>
-                    <div class="selected-indicator hidden">✓</div>
                 `;
 
                 if (isMe) {
@@ -136,6 +167,10 @@ export class TableManager {
                     if (hostBadge) {
                         hostBadge.classList.toggle('hidden', !player.isHost);
                     }
+                    const votedBadge = avatarEl.querySelector('.voted-badge');
+                    if (votedBadge) {
+                        votedBadge.classList.toggle('hidden', !hasSelected);
+                    }
                     const makeHostBtn = avatarEl.querySelector('.make-host-btn');
                     if (makeHostBtn) {
                         makeHostBtn.classList.toggle('hidden', !canTransferHost);
@@ -176,12 +211,14 @@ export class TableManager {
     updatePlayerCardSlot(playerEl, { player, isMe, gameState, hasSelected, isFlightIncoming }) {
         const slotEl = playerEl.querySelector('.card-placeholder');
         const indicatorEl = playerEl.querySelector('.selected-indicator');
+        const votedBadge = playerEl.querySelector('.voted-badge');
         if (!slotEl) return;
 
         // If local flight is mid-air, hold the landing target open without duplicate card
         if (isFlightIncoming) {
             slotEl.className = 'card-placeholder card-landing-target';
             if (indicatorEl) indicatorEl.classList.add('hidden');
+            if (votedBadge) votedBadge.classList.add('hidden');
             return;
         }
 
@@ -203,6 +240,7 @@ export class TableManager {
                 `;
             }
             if (indicatorEl) indicatorEl.classList.remove('hidden');
+            if (votedBadge) votedBadge.classList.remove('hidden');
         } else if (hasSelected) {
             slotEl.className = 'card-placeholder card-placed';
             // If already has face-down card, keep it intact (no re-render or flash)
@@ -210,10 +248,12 @@ export class TableManager {
                 slotEl.innerHTML = TableManager.getFaceDownCardHTML();
             }
             if (indicatorEl) indicatorEl.classList.remove('hidden');
+            if (votedBadge) votedBadge.classList.remove('hidden');
         } else {
             slotEl.className = 'card-placeholder';
             slotEl.innerHTML = '';
             if (indicatorEl) indicatorEl.classList.add('hidden');
+            if (votedBadge) votedBadge.classList.add('hidden');
         }
     }
 
@@ -245,6 +285,10 @@ export class TableManager {
             const indicatorEl = myPlayerEl?.querySelector('.selected-indicator');
             if (indicatorEl) {
                 indicatorEl.classList.remove('hidden');
+            }
+            const votedBadge = myPlayerEl?.querySelector('.voted-badge');
+            if (votedBadge) {
+                votedBadge.classList.remove('hidden');
             }
         }
     }

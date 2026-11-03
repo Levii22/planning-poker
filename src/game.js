@@ -150,6 +150,10 @@ class Game {
             this.triviaTicker.start();
         }
 
+        // Sync voting & host state classes on game view for responsive table zoom and deck positioning
+        this.elements.gameView?.classList.toggle('is-voting', this.gameState === 'voting');
+        this.elements.gameView?.classList.toggle('has-host-controls', this.isHost);
+
         // Card Deck
         if (this.gameState === 'voting') {
             this.deckManager.show();

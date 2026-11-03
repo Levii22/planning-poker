@@ -88,23 +88,25 @@
     align-items: center;
     justify-content: center;
     perspective: 1200px;
-    padding: var(--space-xl);
+    padding: 8px 16px;
     min-height: 0;
+    position: relative;
+    overflow: hidden;
 }
 
-/* Poker Table */
+/* Poker Table - Dynamically zooms out to fit both viewport width and height */
 .poker-table {
     position: relative;
-    width: 100%;
-    max-width: 900px;
+    width: min(880px, 94vw, calc((100vh - 220px) * 1.55));
+    max-height: 96%;
     aspect-ratio: 16 / 10;
     transform-style: preserve-3d;
-    transform: rotateX(25deg);
-    transition: transform var(--transition-slow);
+    transform: rotateX(20deg);
+    transition: width 0.3s cubic-bezier(0.4, 0, 0.2, 1), transform var(--transition-slow);
 }
 
 .poker-table:hover {
-    transform: rotateX(20deg);
+    transform: rotateX(16deg);
 }
 
 /* Table Felt */
@@ -150,7 +152,8 @@
     left: 50%;
     transform: translate(-50%, -50%);
     text-align: center;
-    z-index: 5;
+    z-index: 4;
+    pointer-events: none;
 }
 
 .waiting-text {
