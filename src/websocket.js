@@ -46,7 +46,7 @@ class WebSocketClient {
             const host = window.location.hostname;
             const wsUrl = window.location.hostname === 'localhost'
                 ? `${protocol}//${host}:3001`
-                : 'wss://potato.tetas.pt';
+                : 'wss://planning-poker-levi.up.railway.app';
 
             this.ws = new WebSocket(wsUrl);
 
